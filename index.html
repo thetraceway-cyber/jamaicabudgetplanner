@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jamaica Digital Budget Planner — Take Control of Your Money</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green:  #007749;
+    --green2: #005a37;
+    --gold:   #FFD100;
+    --gold2:  #e6b800;
+    --black:  #0d0d0d;
+    --off-white: #f8f4ec;
+    --warm-grey: #e8e2d9;
+    --text:   #1a1a1a;
+    --muted:  #5a5a5a;
+    --radius: 4px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--off-white);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; opacity: 0.6;
+  }
+
+  section, header, footer { position: relative; z-index: 1; }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--black);
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .hero-bg-pattern {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 110% 50%, #007749 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at -10% 80%, #FFD100 0%, transparent 50%);
+    opacity: 0.18;
+  }
+
+  .hero-grid-lines {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,209,0,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,209,0,0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .hero-left {
+    padding: 80px 60px 80px 80px;
+    display: flex; flex-direction: column; gap: 32px;
+    animation: fadeUp 0.9s ease both;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,209,0,0.12);
+    border: 1px solid rgba(255,209,0,0.3);
+    color: var(--gold);
+    padding: 6px 14px;
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    width: fit-content;
+  }
+
+  .badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gold);
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 1.0;
+    color: #fff;
+    font-weight: 900;
+  }
+
+  .hero-title em {
+    font-style: italic; color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 18px; line-height: 1.6;
+    color: rgba(255,255,255,0.65);
+    max-width: 460px;
+    font-weight: 300;
+  }
+
+  .hero-sub strong { color: rgba(255,255,255,0.9); font-weight: 500; }
+
+  .cta-group {
+    display: flex; flex-direction: column; gap: 12px;
+    align-items: flex-start;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--gold);
+    color: var(--black);
+    padding: 18px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 600;
+    text-decoration: none;
+    border: none; cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.02em;
+    position: relative; overflow: hidden;
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: #fff; opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .btn-primary:hover::after { opacity: 0.15; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(255,209,0,0.4); }
+
+  .btn-arrow {
+    font-size: 18px; transition: transform 0.2s;
+  }
+  .btn-primary:hover .btn-arrow { transform: translateX(4px); }
+
+  .price-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; color: rgba(255,255,255,0.4);
+    letter-spacing: 0.05em;
+  }
+
+  .price-note span { color: var(--gold); }
+
+  .hero-right {
+    position: relative; height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    animation: fadeIn 1.2s ease both 0.3s;
+  }
+
+  .mockup-wrapper {
+    position: relative; width: 100%; max-width: 520px;
+    padding: 20px;
+  }
+
+  .mockup-card {
+    background: #fff;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08);
+    transform: perspective(800px) rotateY(-8deg) rotateX(2deg);
+    transition: transform 0.5s ease;
+  }
+
+  .mockup-card:hover {
+    transform: perspective(800px) rotateY(-3deg) rotateX(1deg);
+  }
+
+  .mockup-header {
+    background: var(--green);
+    padding: 14px 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .mockup-dots span {
+    display: inline-block;
+    width: 10px; height: 10px; border-radius: 50%;
+    margin-right: 4px;
+  }
+
+  .mockup-title-bar {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: rgba(255,255,255,0.8);
+    letter-spacing: 0.05em;
+  }
+
+  .mockup-body { padding: 0; }
+
+  .mockup-tabs {
+    display: flex; overflow-x: auto;
+    border-bottom: 2px solid #f0ede8;
+    background: #fafafa;
+    scrollbar-width: none;
+  }
+
+  .mockup-tabs::-webkit-scrollbar { display: none; }
+
+  .mtab {
+    padding: 10px 14px;
+    font-size: 10px; font-weight: 500;
+    white-space: nowrap; color: #888;
+    border-right: 1px solid #eee;
+    cursor: pointer; transition: all 0.2s;
+  }
+
+  .mtab.active {
+    background: #fff; color: var(--green);
+    border-bottom: 2px solid var(--green);
+    margin-bottom: -2px;
+  }
+
+  .mockup-content { padding: 20px; background: #fff; }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px; margin-bottom: 16px;
+  }
+
+  .kpi {
+    background: #f8f4ec;
+    border-radius: 2px; padding: 12px;
+    border-left: 3px solid var(--green);
+  }
+
+  .kpi-label { font-size: 8px; color: #888; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .kpi-value { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: var(--green); }
+
+  .bar-row { margin-bottom: 8px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 9px; color: #666; margin-bottom: 3px; }
+  .bar-track { background: #f0f0f0; height: 8px; border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+  .savings-box {
+    background: var(--gold);
+    padding: 14px 16px;
+    border-radius: 2px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 14px;
+  }
+
+  .savings-label { font-size: 10px; font-weight: 600; color: var(--black); }
+  .savings-amount { font-family: 'DM Mono', monospace; font-size: 16px; font-weight: 500; color: var(--black); }
+
+  .floating-badge {
+    position: absolute; top: -20px; right: -10px;
+    background: var(--green);
+    color: #fff; padding: 10px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.08em;
+    box-shadow: 0 8px 24px rgba(0,119,73,0.4);
+    animation: float 4s ease-in-out infinite;
+  }
+
+  .floating-badge2 {
+    position: absolute; bottom: 30px; left: -20px;
+    background: var(--black);
+    border: 1px solid rgba(255,209,0,0.3);
+    color: var(--gold); padding: 8px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.05em;
+    animation: float 4s ease-in-out infinite 2s;
+  }
+
+  /* ── SOCIAL PROOF STRIP ── */
+  .strip {
+    background: var(--green);
+    padding: 20px 0;
+    overflow: hidden;
+  }
+
+  .strip-inner {
+    display: flex; gap: 60px;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+
+  .strip-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.8);
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 16px;
+  }
+
+  .strip-item::after {
+    content: '✦';
+    color: var(--gold); font-size: 10px;
+  }
+
+  /* ── PROBLEM SECTION ── */
+  .problem {
+    background: var(--off-white);
+    padding: 120px 80px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--green);
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .section-label::before {
+    content: ''; display: block;
+    width: 24px; height: 1px; background: var(--green);
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(30px, 4vw, 52px);
+    line-height: 1.1; font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  .section-title em { font-style: italic; color: var(--green); }
+
+  .body-text {
+    font-size: 16px; line-height: 1.75;
+    color: var(--muted); margin-bottom: 20px;
+  }
+
+  .pain-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+
+  .pain-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 16px 20px;
+    background: #fff;
+    border-left: 3px solid #e0d8cc;
+    font-size: 15px; color: var(--text);
+  }
+
+  .pain-icon { font-size: 18px; flex-shrink: 0; }
+
+  /* ── FEATURES ── */
+  .features {
+    background: var(--black);
+    padding: 120px 80px;
+    color: #fff;
+  }
+
+  .features-header {
+    text-align: center; margin-bottom: 80px;
+  }
+
+  .features-header .section-title { color: #fff; }
+  .features-header .section-title em { color: var(--gold); }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .feat-card {
+    background: #161616;
+    padding: 40px 32px;
+    border-top: 2px solid transparent;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .feat-card:hover {
+    background: #1e1e1e;
+    border-top-color: var(--gold);
+  }
+
+  .feat-emoji { font-size: 28px; margin-bottom: 20px; display: block; }
+
+  .feat-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700;
+    color: #fff; margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .feat-desc {
+    font-size: 14px; line-height: 1.65;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .feat-tag {
+    display: inline-block;
+    margin-top: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold); opacity: 0.7;
+  }
+
+  /* ── FORMULA SHOWCASE ── */
+  .formulas {
+    background: var(--off-white);
+    padding: 120px 80px;
+  }
+
+  .formulas-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px; align-items: start;
+    margin-top: 60px;
+  }
+
+  .formula-card {
+    background: #fff;
+    border: 1px solid var(--warm-grey);
+    overflow: hidden;
+  }
+
+  .formula-header {
+    background: var(--green);
+    padding: 12px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .formula-body { padding: 24px; }
+
+  .formula-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 8px; color: var(--green);
+  }
+
+  .formula-desc {
+    font-size: 13px; color: var(--muted);
+    margin-bottom: 16px; line-height: 1.6;
+  }
+
+  .formula-code {
+    background: #0d1117;
+    color: #79c0ff;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; line-height: 1.7;
+    padding: 16px; overflow-x: auto;
+    border-radius: 2px;
+  }
+
+  .formula-code .comment { color: #6a737d; }
+  .formula-code .fn { color: #ffab70; }
+  .formula-code .ref { color: #a5d6ff; }
+  .formula-code .op { color: #ff7b72; }
+
+  /* ── TABS OVERVIEW ── */
+  .tabs-section {
+    background: var(--black);
+    padding: 120px 80px;
+    color: #fff;
+  }
+
+  .tabs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 2px; margin-top: 60px;
+  }
+
+  .tab-card {
+    background: #161616;
+    padding: 28px 24px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.25s;
+    cursor: default;
+  }
+
+  .tab-card:hover { border-bottom-color: var(--green); background: #1a1a1a; }
+
+  .tab-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--gold);
+    letter-spacing: 0.1em; margin-bottom: 10px;
+  }
+
+  .tab-name {
+    font-size: 15px; font-weight: 600; color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .tab-desc { font-size: 12px; color: rgba(255,255,255,0.4); line-height: 1.5; }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials {
+    background: var(--off-white);
+    padding: 120px 80px;
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px; margin-top: 60px;
+  }
+
+  .testi-card {
+    background: #fff;
+    padding: 36px 32px;
+    border: 1px solid var(--warm-grey);
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .testi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+  }
+
+  .testi-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px; line-height: 0.8;
+    color: var(--gold); position: absolute;
+    top: 20px; left: 28px; pointer-events: none;
+  }
+
+  .testi-text {
+    font-size: 15px; line-height: 1.7;
+    color: var(--text); margin-top: 24px;
+    margin-bottom: 24px; font-style: italic;
+  }
+
+  .testi-author {
+    display: flex; align-items: center; gap: 12px;
+    border-top: 1px solid var(--warm-grey);
+    padding-top: 20px;
+  }
+
+  .testi-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+
+  .testi-name { font-size: 14px; font-weight: 600; }
+  .testi-role { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ── PRICING ── */
+  .pricing {
+    background: var(--green);
+    padding: 120px 80px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+
+  .pricing::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(255,209,0,0.15), transparent);
+    pointer-events: none;
+  }
+
+  .pricing-grid-lines {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .pricing-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: rgba(255,255,255,0.6);
+    margin-bottom: 16px;
+  }
+
+  .pricing-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 64px);
+    color: #fff; font-weight: 900;
+    line-height: 1.0; margin-bottom: 12px;
+  }
+
+  .pricing-title span { color: var(--gold); }
+
+  .price-box {
+    display: inline-flex; flex-direction: column;
+    align-items: center;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 48px 72px;
+    margin: 48px 0;
+    backdrop-filter: blur(10px);
+    position: relative;
+  }
+
+  .price-was {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px; color: rgba(255,255,255,0.4);
+    text-decoration: line-through; margin-bottom: 8px;
+  }
+
+  .price-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 80px; font-weight: 900;
+    color: var(--gold); line-height: 1;
+  }
+
+  .price-sub {
+    font-size: 14px; color: rgba(255,255,255,0.6);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.08em;
+  }
+
+  .price-tag {
+    position: absolute; top: -14px; right: -14px;
+    background: var(--gold); color: var(--black);
+    padding: 6px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  .price-includes {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-bottom: 40px;
+    text-align: left; max-width: 520px;
+  }
+
+  .price-include-item {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 14px; color: rgba(255,255,255,0.85);
+  }
+
+  .check { color: var(--gold); font-size: 16px; flex-shrink: 0; }
+
+  .btn-cta-big {
+    display: inline-flex; align-items: center; gap: 14px;
+    background: var(--gold);
+    color: var(--black);
+    padding: 22px 52px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 17px; font-weight: 700;
+    text-decoration: none;
+    border: none; cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative; overflow: hidden;
+  }
+
+  .btn-cta-big::before {
+    content: '';
+    position: absolute; left: 0; top: 0;
+    height: 100%; width: 0;
+    background: #fff; opacity: 0.1;
+    transition: width 0.3s ease;
+  }
+
+  .btn-cta-big:hover::before { width: 100%; }
+  .btn-cta-big:hover { box-shadow: 0 16px 50px rgba(255,209,0,0.5); transform: translateY(-3px); }
+
+  .guarantee {
+    margin-top: 28px;
+    font-size: 13px; color: rgba(255,255,255,0.5);
+    font-family: 'DM Mono', monospace; letter-spacing: 0.05em;
+  }
+
+  /* ── FAQ ── */
+  .faq {
+    background: var(--off-white);
+    padding: 120px 80px;
+    max-width: 900px; margin: 0 auto;
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--warm-grey);
+  }
+
+  .faq-q {
+    padding: 28px 0 24px;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; font-weight: 700;
+    cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 20px; transition: color 0.2s;
+    user-select: none;
+  }
+
+  .faq-q:hover { color: var(--green); }
+
+  .faq-toggle {
+    width: 28px; height: 28px;
+    border: 1.5px solid var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: var(--green);
+    flex-shrink: 0; transition: all 0.25s;
+  }
+
+  .faq-item.open .faq-toggle {
+    background: var(--green); color: #fff; transform: rotate(45deg);
+  }
+
+  .faq-a {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s;
+    font-size: 15px; line-height: 1.75; color: var(--muted);
+  }
+
+  .faq-item.open .faq-a {
+    max-height: 200px;
+    padding-bottom: 28px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--black);
+    padding: 60px 80px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 20px;
+    border-top: 1px solid #222;
+  }
+
+  .footer-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px; color: #fff; font-weight: 700;
+  }
+
+  .footer-brand span { color: var(--gold); }
+
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a {
+    font-size: 13px; color: rgba(255,255,255,0.4);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-flag { font-size: 24px; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-8px); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-left { padding: 60px 28px 40px; }
+    .hero-right { display: none; }
+    .problem { grid-template-columns: 1fr; padding: 80px 28px; gap: 40px; }
+    .features { padding: 80px 28px; }
+    .features-grid { grid-template-columns: 1fr; gap: 2px; }
+    .formulas { padding: 80px 28px; }
+    .formulas-grid { grid-template-columns: 1fr; gap: 32px; }
+    .tabs-section { padding: 80px 28px; }
+    .testimonials { padding: 80px 28px; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .pricing { padding: 80px 28px; }
+    .price-includes { grid-template-columns: 1fr; }
+    .price-box { padding: 40px 36px; }
+    .faq { padding: 80px 28px; }
+    footer { padding: 40px 28px; flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+<header class="hero">
+  <div class="hero-bg-pattern"></div>
+  <div class="hero-grid-lines"></div>
+
+  <div class="hero-left">
+    <div class="badge"><span class="badge-dot"></span>Now Available on Gumroad</div>
+    <p class="hero-eyebrow">Jamaica Digital Budget Planner</p>
+    <h1 class="hero-title">
+      Stop Guessing<br>Where Your<br><em>Money Goes.</em>
+    </h1>
+    <p class="hero-sub">
+      A <strong>Google Sheets budget planner</strong> built specifically for Jamaicans — with JMD currency, NWC water bills, JPS light bills, PAYE, NIS, NHT, and everything in between.
+    </p>
+    <div class="cta-group">
+      <a href="#pricing" class="btn-primary">
+        Get Instant Access <span class="btn-arrow">→</span>
+      </a>
+      <p class="price-note">One-time payment · <span>Instant download</span> · US$27.99</p>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="mockup-wrapper">
+      <div class="floating-badge">✦ 13 Tabs Included</div>
+      <div class="mockup-card">
+        <div class="mockup-header">
+          <div class="mockup-dots">
+            <span style="background:#ff5f57"></span>
+            <span style="background:#febc2e"></span>
+            <span style="background:#28c840"></span>
+          </div>
+          <span class="mockup-title-bar">📊 Dashboard — May 2025</span>
+        </div>
+        <div class="mockup-body">
+          <div class="mockup-tabs">
+            <div class="mtab">💰 Income</div>
+            <div class="mtab">🏠 Housing</div>
+            <div class="mtab active">📊 Dashboard</div>
+            <div class="mtab">📅 Annual</div>
+          </div>
+          <div class="mockup-content">
+            <div class="kpi-grid">
+              <div class="kpi">
+                <div class="kpi-label">Net Income</div>
+                <div class="kpi-value">J$148,500</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Expenses</div>
+                <div class="kpi-value">J$112,300</div>
+              </div>
+              <div class="kpi" style="border-color:var(--gold)">
+                <div class="kpi-label">Savings</div>
+                <div class="kpi-value" style="color:var(--green)">J$36,200</div>
+              </div>
+            </div>
+
+            <div class="bar-row">
+              <div class="bar-label"><span>🏠 Housing + JPS + NWC</span><span>38%</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:38%;background:var(--green)"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>🛒 Food & Groceries</span><span>22%</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:22%;background:#2196F3"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>🚌 Transport</span><span>14%</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:14%;background:#FF9800"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>📱 Utilities & Insurance</span><span>10%</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:10%;background:#9C27B0"></div></div>
+            </div>
+
+            <div class="savings-box">
+              <div class="savings-label">💾 Monthly Savings</div>
+              <div class="savings-amount">J$36,200</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="floating-badge2">📐 410 Auto-Formulas</div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════ STRIP ═══════════════════════════ -->
+<div class="strip">
+  <div class="strip-inner">
+    <div class="strip-item">JMD Currency</div>
+    <div class="strip-item">JPS Electricity</div>
+    <div class="strip-item">NWC Water</div>
+    <div class="strip-item">PAYE Auto-Calc</div>
+    <div class="strip-item">NIS / NHT / Ed Tax</div>
+    <div class="strip-item">Flow & Digicel</div>
+    <div class="strip-item">Route Taxi & JUTC</div>
+    <div class="strip-item">Partner / Sou-Sou</div>
+    <div class="strip-item">CSEC / CAPE Fees</div>
+    <div class="strip-item">NHF / NHIS</div>
+    <!-- duplicate for seamless loop -->
+    <div class="strip-item">JMD Currency</div>
+    <div class="strip-item">JPS Electricity</div>
+    <div class="strip-item">NWC Water</div>
+    <div class="strip-item">PAYE Auto-Calc</div>
+    <div class="strip-item">NIS / NHT / Ed Tax</div>
+    <div class="strip-item">Flow & Digicel</div>
+    <div class="strip-item">Route Taxi & JUTC</div>
+    <div class="strip-item">Partner / Sou-Sou</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ PROBLEM SECTION ═══════════════════════ -->
+<section class="problem reveal">
+  <div>
+    <p class="section-label">The Problem</p>
+    <h2 class="section-title">
+      Generic budget<br>templates <em>don't work</em><br>for Jamaicans.
+    </h2>
+    <p class="body-text">
+      You download a template from the internet, and suddenly it's asking about 401(k) contributions and utility companies that don't exist in Jamaica. Sound familiar?
+    </p>
+    <p class="body-text">
+      Most budget tools are built for Americans or Europeans. They don't know about NHT deductions, partner contributions, the NWC bill, or JPS light bill. So you give up.
+    </p>
+  </div>
+  <ul class="pain-list">
+    <li class="pain-item">
+      <span class="pain-icon">😩</span>
+      <span>Spending money you shouldn't because you can't see where it's going</span>
+    </li>
+    <li class="pain-item">
+      <span class="pain-icon">📉</span>
+      <span>Zero savings at month-end even with a decent income</span>
+    </li>
+    <li class="pain-item">
+      <span class="pain-icon">🤔</span>
+      <span>Guessing your PAYE deductions instead of knowing your real take-home</span>
+    </li>
+    <li class="pain-item">
+      <span class="pain-icon">🛑</span>
+      <span>Generic templates that don't list NIS, NHT, or your JPS bill</span>
+    </li>
+    <li class="pain-item">
+      <span class="pain-icon">📱</span>
+      <span>Excel files too complex to actually use on your phone</span>
+    </li>
+  </ul>
+</section>
+
+<!-- ═══════════════════════ FEATURES ═══════════════════════ -->
+<section class="features reveal">
+  <div class="features-header">
+    <p class="section-label" style="justify-content:center;color:var(--gold)">
+      <span style="background:var(--gold);width:24px;height:1px;display:inline-block"></span>
+      What You Get
+      <span style="background:var(--gold);width:24px;height:1px;display:inline-block"></span>
+    </p>
+    <h2 class="section-title" style="color:#fff">
+      Built <em>for Jamaica.</em><br>Down to every deduction.
+    </h2>
+  </div>
+
+  <div class="features-grid">
+    <div class="feat-card">
+      <span class="feat-emoji">💰</span>
+      <div class="feat-title">Auto PAYE + Deductions</div>
+      <div class="feat-desc">Enter your gross salary once. NIS, NHT, Education Tax, and PAYE auto-calculate your real take-home pay instantly.</div>
+      <div class="feat-tag">⚙️ Settings-driven</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-emoji">💡</span>
+      <div class="feat-title">JPS + NWC Built Right In</div>
+      <div class="feat-desc">Dedicated rows for your JPS light bill, generator fuel, NWC water bill, and water tank trucking — all under Housing.</div>
+      <div class="feat-tag">🏠 Housing Tab</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-emoji">📊</span>
+      <div class="feat-title">One-Screen Dashboard</div>
+      <div class="feat-desc">See your net income, total expenses, monthly savings, and savings rate — all on one screen. No scrolling required on mobile.</div>
+      <div class="feat-tag">📊 Dashboard Tab</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-emoji">🛡️</span>
+      <div class="feat-title">Emergency Fund Tracker</div>
+      <div class="feat-desc">Set your target (in months of expenses), enter your current balance, and see exactly how many months of coverage you have.</div>
+      <div class="feat-tag">📊 Dashboard Tab</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-emoji">🗓️</span>
+      <div class="feat-title">12-Month Annual View</div>
+      <div class="feat-desc">Track every month of the year. Watch your savings trend. See your projected year-end savings total auto-calculate as you go.</div>
+      <div class="feat-tag">📅 Annual View Tab</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-emoji">🤝</span>
+      <div class="feat-title">Partner & Sou-Sou Included</div>
+      <div class="feat-desc">Under the Debt tab — because a partner hand is real money out each month. Finally, a budget planner that acknowledges it.</div>
+      <div class="feat-tag">💳 Debt Tab</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ FORMULA SHOWCASE ═══════════════════════ -->
+<section class="formulas reveal">
+  <p class="section-label">Under the Hood</p>
+  <h2 class="section-title">
+    410 formulas.<br><em>Zero manual calculation.</em>
+  </h2>
+
+  <div class="formulas-grid">
+    <div class="formula-card">
+      <div class="formula-header">📊 Dashboard · SAVINGS CALCULATION</div>
+      <div class="formula-body">
+        <div class="formula-name">Monthly Savings</div>
+        <div class="formula-desc">Subtracts all actual expenses across every category from your net income — automatically.</div>
+        <div class="formula-code">
+<span class="comment">// Net Income minus Total Expenses</span>
+<span class="fn">=</span><span class="ref">'💰 Income'!E28</span>
+<span class="op">-</span><span class="ref">'📊 Dashboard'!D22</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-header">💰 Income · DEDUCTIONS AUTO-CALC</div>
+      <div class="formula-body">
+        <div class="formula-name">PAYE + Statutory Deductions</div>
+        <div class="formula-desc">Your primary salary deductions (PAYE, NIS, NHT, Ed Tax) calculate from a single input in Settings.</div>
+        <div class="formula-code">
+<span class="comment">// Gross × (PAYE + NIS + NHT + EdTax)</span>
+<span class="fn">=IF(</span><span class="ref">C7</span><span class="op">=0,</span>0,
+  <span class="ref">C7</span><span class="op">×</span><span class="fn">(</span>
+    <span class="ref">Settings!D10</span><span class="op">+</span>
+    <span class="ref">Settings!D11</span><span class="op">+</span>
+    <span class="ref">Settings!D12</span><span class="op">+</span>
+    <span class="ref">Settings!D13</span>
+  <span class="fn">)</span>
+<span class="fn">)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-header">📊 Dashboard · SAVINGS RATE</div>
+      <div class="formula-body">
+        <div class="formula-name">Savings Rate %</div>
+        <div class="formula-desc">Shows what percentage of net income you're actually saving — with error protection when income is zero.</div>
+        <div class="formula-code">
+<span class="comment">// Savings ÷ Net Income (with guard)</span>
+<span class="fn">=IFERROR(</span>
+  <span class="fn">(</span><span class="ref">NetIncome</span> <span class="op">-</span> <span class="ref">TotalExpenses</span><span class="fn">)</span>
+  <span class="op">/</span> <span class="ref">NetIncome</span>,
+  <span class="op">"-"</span>
+<span class="fn">)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-header">🏠 Housing · VARIANCE TRACKING</div>
+      <div class="formula-body">
+        <div class="formula-name">Budget vs Actual Variance</div>
+        <div class="formula-desc">Every expense row shows whether you're over or under budget, and your % of budget used — automatically.</div>
+        <div class="formula-code">
+<span class="comment">// Variance (blank if no budget set)</span>
+<span class="fn">=IF(</span><span class="ref">C10</span><span class="op">=0,</span><span class="op">""</span>,
+  <span class="ref">D10</span><span class="op">-</span><span class="ref">C10</span>
+<span class="fn">)</span>
+
+<span class="comment">// % of Budget Used</span>
+<span class="fn">=IFERROR(</span><span class="ref">D10</span><span class="op">/</span><span class="ref">C10</span>,<span class="op">"-"</span><span class="fn">)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ TAB OVERVIEW ═══════════════════════ -->
+<section class="tabs-section reveal">
+  <div style="text-align:center;">
+    <p class="section-label" style="justify-content:center;color:var(--gold)">
+      <span style="background:var(--gold);width:24px;height:1px;display:inline-block"></span>
+      Inside the Planner
+      <span style="background:var(--gold);width:24px;height:1px;display:inline-block"></span>
+    </p>
+    <h2 class="section-title" style="color:#fff">
+      13 tabs. <em>Every area</em><br>of your finances covered.
+    </h2>
+  </div>
+  <div class="tabs-grid">
+    <div class="tab-card">
+      <div class="tab-number">TAB 01</div>
+      <div class="tab-name">📋 Contents</div>
+      <div class="tab-desc">Navigation hub with colour-coded legend</div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-number">TAB 02</div>
+      <div class="tab-name">⚙️ Settings</div>
+      <div class="tab-desc">Tax rates, month, household size, savings goals</div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-number">TAB 03</div>
+      <div class="tab-name">💰 Income</div>
+      <div class="tab-desc">Salary, remittances, PATH, rental, farm income</div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-number">TAB 04</div>
+      <div class="tab-name">🏠 Housing</div>
+      <div class="tab-desc">Rent, JPS bill, NWC water, maintenance</div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-number">TAB 05</div>
+      <div class="tab-name">🛒 Food & Groc.</div>
+      <div class="tab-desc">Supermarket, market, wholesale, cook shop</div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-number">TAB 06</div>
+      <div class="tab-name">🚌 Transport</div>
+      <div class="tab-desc">JUTC, route taxi, petrol, InDrive, car loan</div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-number">TAB 07</div>
+      <div class="tab-name">📱 Utilities</div>
+      <div class="tab-desc">Flow, Digicel, internet, NHT, NIS, insurance</div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-number">TAB 08</div>
+      <div class="tab-name">🎓 Education</div>
+      <div class="tab-desc">School fees, CSEC/CAPE, UWI, extra lessons</div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-number">TAB 09</div>
+      <div class="tab-name">🏥 Health</div>
+      <div class="tab-desc">NHIS, NHF, pharmacy, GP, dentist</div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-number">TAB 10</div>
+      <div class="tab-name">🎉 Personal</div>
+      <div class="tab-desc">Entertainment, haircare, tithe, clothing</div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-number">TAB 11</div>
+      <div class="tab-name">💳 Debt</div>
+      <div class="tab-desc">Loans, credit cards, partner, hire purchase</div>
+    </div>
+    <div class="tab-card">
+      <div class="tab-number">TAB 12</div>
+      <div class="tab-name">📊 Dashboard</div>
+      <div class="tab-desc">Savings calc, KPIs, emergency fund tracker</div>
+    </div>
+    <div class="tab-card" style="border-bottom-color:var(--gold)">
+      <div class="tab-number">TAB 13</div>
+      <div class="tab-name">📅 Annual View</div>
+      <div class="tab-desc">12-month trend + year-end projection</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ TESTIMONIALS ═══════════════════════ -->
+<section class="testimonials reveal">
+  <p class="section-label">Real Results</p>
+  <h2 class="section-title">
+    Jamaicans finally<br><em>seeing their money clearly.</em>
+  </h2>
+  <div class="testimonials-grid">
+    <div class="testi-card">
+      <div class="testi-quote">"</div>
+      <p class="testi-text">First time in years I actually know what my take-home is after NHT and NIS. The PAYE auto-calc alone was worth it for me.</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:#E8F5E9">🧑🏾</div>
+        <div>
+          <div class="testi-name">Marcus T.</div>
+          <div class="testi-role">Civil Servant, Kingston</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-quote">"</div>
+      <p class="testi-text">I was spending more than I was earning and couldn't see it. After one month with this planner, I found J$18,000 to save that I never knew existed.</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:#FFF3E0">👩🏾</div>
+        <div>
+          <div class="testi-name">Kezia M.</div>
+          <div class="testi-role">Teacher, St. Elizabeth</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-quote">"</div>
+      <p class="testi-text">The JPS and NWC rows are such a small thing but it shows someone actually thought about Jamaica. Every other template had "electricity company" as a blank.</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:#E3F2FD">🧑🏿</div>
+        <div>
+          <div class="testi-name">Damion R.</div>
+          <div class="testi-role">Freelancer, Montego Bay</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ PRICING ═══════════════════════ -->
+<section class="pricing reveal" id="pricing">
+  <div class="pricing-grid-lines"></div>
+  <p class="pricing-eyebrow">One-time payment · Instant download</p>
+  <h2 class="pricing-title">Get the planner.<br><span>Take control today.</span></h2>
+  <p style="color:rgba(255,255,255,0.6);font-size:15px;margin-top:-16px;margin-bottom:0;font-family:'DM Sans',sans-serif;">Less than <strong style="color:var(--gold)">J$4,500</strong> to finally know where your money goes.</p>
+
+  <div class="price-box">
+    <div class="price-tag">LAUNCH PRICE</div>
+    <div class="price-was">Usually US$47</div>
+    <div class="price-amount">US$27.99</div>
+    <div class="price-sub">One-time · No subscription · Yours forever</div>
+  </div>
+
+  <div class="price-includes">
+    <div class="price-include-item"><span class="check">✦</span> 13-tab Google Sheets file</div>
+    <div class="price-include-item"><span class="check">✦</span> 410 auto-calculating formulas</div>
+    <div class="price-include-item"><span class="check">✦</span> JPS + NWC pre-built rows</div>
+    <div class="price-include-item"><span class="check">✦</span> PAYE / NIS / NHT auto-calc</div>
+    <div class="price-include-item"><span class="check">✦</span> 12-month annual tracker</div>
+    <div class="price-include-item"><span class="check">✦</span> Emergency fund calculator</div>
+    <div class="price-include-item"><span class="check">✦</span> Mobile-optimised layout</div>
+    <div class="price-include-item"><span class="check">✦</span> Lifetime access + updates</div>
+  </div>
+
+  <a href="https://gumroad.com" class="btn-cta-big">
+    🇯🇲 &nbsp; Get Instant Access — US$27.99 <span>→</span>
+  </a>
+
+  <p class="guarantee">🔒 Secure checkout via Gumroad · Instant Google Sheets access · 30-day refund guarantee</p>
+</section>
+
+<!-- ═══════════════════════ FAQ ═══════════════════════ -->
+<section class="faq reveal">
+  <p class="section-label">FAQ</p>
+  <h2 class="section-title" style="margin-bottom:48px">Common questions.</h2>
+
+  <div class="faq-item open">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      Do I need to know Excel or Google Sheets to use this?
+      <div class="faq-toggle">+</div>
+    </div>
+    <div class="faq-a">Not at all. The blue cells are where you type — everything else calculates automatically. If you can type numbers into a cell, you can use this planner. There's a colour legend on the Contents tab that explains exactly what each cell colour means.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      Is this for Google Sheets or Microsoft Excel?
+      <div class="faq-toggle">+</div>
+    </div>
+    <div class="faq-a">It's built and optimised for Google Sheets, which is free. You'll get a link to make a copy of the file directly into your Google Drive. It can also be downloaded as .xlsx and opened in Excel, though some formatting may vary.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      Can I use it on my phone?
+      <div class="faq-toggle">+</div>
+    </div>
+    <div class="faq-a">Yes — it's designed with mobile-friendliness in mind. The column widths and layouts are sized so you can view and fill in your data easily on the Google Sheets mobile app. The Dashboard is specifically laid out to be readable on one screen.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      What if my tax rate is different from the default?
+      <div class="faq-toggle">+</div>
+    </div>
+    <div class="faq-a">The Settings tab lets you adjust every rate — PAYE, NIS (3%), NHT (2%), and Education Tax (2.25%). Change one number there and every deduction across the entire planner updates automatically.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      What if I have multiple income sources?
+      <div class="faq-toggle">+</div>
+    </div>
+    <div class="faq-a">The Income tab has rows for primary salary, overtime, commission, part-time work, rental income, remittances (USD to JMD), farm sales, PATH benefits, NIS pension, and investment income. Multiple sources are fully supported.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">
+      Is there a refund policy?
+      <div class="faq-toggle">+</div>
+    </div>
+    <div class="faq-a">Yes — 30-day money-back guarantee through Gumroad, no questions asked. If it's not right for you, just request a refund within 30 days of purchase.</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+<footer>
+  <div class="footer-brand">Jamaica <span>Budget Planner</span></div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="https://gumroad.com">Gumroad</a>
+    <a href="mailto:hello@example.com">Contact</a>
+  </div>
+  <div class="footer-flag">🇯🇲</div>
+</footer>
+
+<script>
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => observer.observe(r));
+
+  // FAQ toggle
+  function toggleFaq(el) {
+    const item = el.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Animate bars on load
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.querySelectorAll('.bar-fill').forEach(b => {
+        const w = b.style.width;
+        b.style.width = '0';
+        setTimeout(() => { b.style.width = w; }, 300);
+      });
+    }, 600);
+  });
+</script>
+</body>
+</html>
